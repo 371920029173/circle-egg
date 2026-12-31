@@ -15,7 +15,7 @@ const chrome = spawn(
     '--hide-scrollbars',
     '--no-first-run',
     '--no-default-browser-check',
-    '--window-size=1440,900',
+    `--window-size=${(process.env.WIN ?? '1440,900').split(',')[0]},${(process.env.WIN ?? '1440,900').split(',')[1]}`,
     'about:blank',
   ],
   { stdio: 'ignore' },
