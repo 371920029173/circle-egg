@@ -281,8 +281,8 @@ window.addEventListener(
 
 document.addEventListener('click', (e) => {
   if (phase !== 'open') return;
-  const target = e.target as Element | null;
-  if (target?.closest('.hud') || target?.closest('.bloom')) return;
+  const target = e.target;
+  if (target instanceof Element && (target.closest('.hud') || target.closest('.bloom'))) return;
   fx.burst(e.clientX, e.clientY, 1);
   sound.pop();
 });

@@ -98,6 +98,15 @@ try {
   await send(ws, 'Page.navigate', { url });
   await sleep(waitMs);
 
+  // 第 8 个参数写 click：在屏幕正中间补一次点击，再等 240ms 让烟花炸开
+  if (process.argv[8] === 'click') {
+    await send(ws, 'Runtime.evaluate', {
+      expression:
+        "document.body.dispatchEvent(new MouseEvent('click', { clientX: Math.round(innerWidth / 2), clientY: Math.round(innerHeight / 2), bubbles: true }))",
+    });
+    await sleep(240);
+  }
+
   const probe = `(() => {
     const q = (s) => document.querySelector(s);
     const r = (s) => { const e = q(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height) }; };
@@ -118,6 +127,8 @@ try {
       scrollY: Math.round(window.scrollY),
       canvasSize: (() => { const c = q('#fx'); return c ? c.width + 'x' + c.height : null; })(),
       bodyOverflow: getComputedStyle(document.body).overflow,
+      userSelect: getComputedStyle(document.body).userSelect,
+      canSelect: (() => { const r = document.createRange(); r.selectNodeContents(document.querySelector('.hero__sub')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); const t = String(sel); sel.removeAllRanges(); return t.length > 0; })(),
     });
   })()`;
 
